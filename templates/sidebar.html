@@ -1,0 +1,17 @@
+<div class="sidebar">
+    <div class="brand-logo">
+        <img src="https://www.freepnglogos.com/uploads/logo-kemenag-png/logo-kementerian-agama-gambar-logo-depag-png-0.png" alt="Logo Kemenag" style="width: 40px; margin-right: 12px;"> 
+        Pusdatin
+    </div>
+    <a href="/" class="{% if request.path == '/' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i> Skala Prioritas</a>
+    <a href="/forecasting" class="{% if request.path == '/forecasting' %}active{% endif %}"><i class="fa-solid fa-arrow-trend-up"></i> Forecasting</a>
+    <a href="/laporan" class="{% if request.path == '/laporan' %}active{% endif %}"><i class="fa-solid fa-file-pdf"></i> Laporan & Export</a>
+    
+    {% if session['role'] == 'Super Admin' %}
+    <hr style="border-color: #EAEAEA;">
+    <div class="text-muted fw-bold mb-2 ps-3" style="font-size: 0.75rem;">ADMINISTRATOR</div>
+    <a href="/kelola_pengguna" class="{% if request.path == '/kelola_pengguna' %}active{% endif %}"><i class="fa-solid fa-users-gear"></i> Kelola Pengguna</a>
+    {% endif %}
+    
+    <a href="/logout" class="text-danger mt-4"><i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)</a>
+</div>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Forecasting - Pusdatin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="d-flex">
+    {% include 'sidebar.html' %}
+    <div class="content">
+        <h2 class="page-title">Forecasting Pendidikan</h2>
+        <p class="page-subtitle">Proyeksi pertumbuhan siswa dan kebutuhan tenaga pendidik 3 tahun mendatang</p>
+
+        <div class="row mb-4 align-items-stretch">
+            
+            <div class="col-md-4 mb-3 mb-md-0">
+                <div class="card-ios shadow-sm mb-0 p-3 h-100 border-0 d-flex flex-column justify-content-center" style="background-color: #F8F9FA;">
+                    <label class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-filter me-1"></i> Filter Jenjang Prediksi:</label>
+                    <select id="selectJenjang" class="form-select border-0 shadow-sm fw-bold text-dark w-100" style="border-radius: 10px; cursor: pointer; font-size: 1.1rem;">
+                        <option value="Nasional">Nasional (Semua Jenjang)</option>
+                        <option value="RA">Raudhatul Athfal (RA)</option>
+                        <option value="MI">Madrasah Ibtidaiyah (MI)</option>
+                        <option value="MTs">Madrasah Tsanawiyah (MTs)</option>
+                        <option value="MA">Madrasah Aliyah (MA)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card-ios card-highlight mb-0 h-100 p-4 d-flex flex-column justify-content-center">
+                    
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2" style="border-bottom: 1px solid rgba(255,255,255,0.2);">
+                        <h6 class="mb-0 text-white fw-bold"><i class="fa-solid fa-calendar-check me-2"></i> KPI Proyeksi Masa Depan</h6>
+                        <div class="d-flex align-items-center bg-white px-3 py-1" style="border-radius: 8px;">
+                            <label class="text-dark fw-bold me-2 mb-0" style="font-size: 0.85rem;">Pilih Tahun:</label>
+                           <select id="selectTahun" class="form-select form-select-sm border-0 fw-bold shadow-none text-dark py-0 pe-4" style="background-color: transparent; cursor: pointer; width: auto; min-width: 85px; font-size: 0.95rem; background-position: right center;">
+                                {% for thn in data_awal.future_years %}
+                                    <option value="{{ loop.index0 }}" {% if loop.last %}selected{% endif %}>{{ thn }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row align-items-center">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <h2 id="txtSiswaTarget" class="mb-1 text-white fw-bold" style="font-size: 2.2rem;">0 Siswa</h2>
+                            <div class="mt-2 bg-white text-dark px-3 py-2 rounded-pill d-inline-block fw-bold shadow-sm" style="font-size: 0.85rem;">
+                                Target Kebutuhan Guru: <span id="txtGuruTarget" class="text-success">0</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="ps-md-3" style="border-left: 2px solid rgba(255,255,255,0.3);">
+                                <h6 class="text-warning fw-bold mb-1" style="font-size: 0.85rem;"><i class="fa-solid fa-bolt me-1"></i> Insight Otomatis:</h6>
+                                <p id="txtInsight" class="text-white mb-0" style="font-size: 0.9rem; line-height: 1.5; opacity: 0.95;">
+                                    Memuat insight...
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-ios mb-0">
+                    <h6 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-chart-line me-2"></i> Tren Historis & Prediksi Pertumbuhan Siswa</h6>
+                    <canvas id="chartForecast" height="80"></canvas>
+                    <div class="chart-info-box mt-3">
+                        <p class="mb-2"><strong>Catatan Analisis:</strong> Grafik di atas menggunakan metode <em>Double Exponential Smoothing (Holt's Method)</em>. Garis padat adalah data historis, sedangkan <strong>garis putus-putus</strong> adalah estimasi pertumbuhan siswa di masa depan.</p>
+                        <div class="d-inline-block bg-light p-2 rounded border">
+                            <span class="fw-bold text-dark me-2">Tingkat Error (MAPE): <span class="text-danger">{{ data_awal.mape }}%</span></span>
+                            <span class="badge bg-success">{{ data_awal.status_akurasi }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-ios mb-0" style="background-color: #F8F9FA;">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-scale-balanced me-2 text-primary"></i> Perbandingan Ketersediaan vs Kebutuhan Guru</h6>
+                    <canvas id="chartDefisit" height="60"></canvas>
+                    <div class="chart-info-box mt-3" style="border-left-color: #007AFF; background-color: #FFFFFF;">
+                        <p class="mb-0"><strong>Panduan Membaca:</strong> Batang kuning adalah jumlah guru saat ini. Batang hijau adalah target guru berdasarkan proyeksi siswa. Jika batang kuning lebih tinggi dari hijau, maka statusnya <strong>Surplus</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-ios">
+            <h6 class="fw-bold mb-3 text-secondary"><i class="fa-solid fa-map-location-dot me-2"></i> Rincian Proyeksi Data per Provinsi</h6>
+            
+            <div class="alert alert-light border shadow-sm mb-3" style="font-size: 0.9rem; border-left: 4px solid #17a2b8 !important;">
+                <strong><i class="fa-solid fa-circle-info me-1 text-info"></i> Catatan Tindak Lanjut Kebijakan:</strong><br>
+                <ul class="mb-0 mt-1 ps-3 text-secondary">
+                    <li><span class="text-danger fw-bold">Status Defisit:</span> Mengindikasikan wilayah tersebut kekurangan tenaga pendidik riil. Diperlukan prioritas alokasi kuota rekrutmen CASN/PPPK baru.</li>
+                    <li><span class="text-success fw-bold">Status Surplus:</span> Mengindikasikan jumlah guru secara kuantitas total sudah mencukupi target rasio. Kebijakan dapat difokuskan pada <strong>pemerataan dan distribusi (rotasi/mutasi)</strong> antar madrasah di wilayah tersebut agar tidak ada penumpukan guru di satu sekolah.</li>
+                </ul>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead style="background-color: #F8F9FA;">
+                        <tr style="border-bottom: 2px solid #EAEAEA; color: #86868B; font-size: 0.85rem; text-transform: uppercase;">
+                            <th class="ps-4">Wilayah Provinsi</th>
+                            <th>Estimasi Siswa</th>
+                            <th>Kebutuhan Ideal (1:30)</th>
+                            <th>Guru Saat Ini</th>
+                            <th>Selisih Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableProvinsiBody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+    // Variabel ini ditangkap oleh forecasting.js
+    const semuaPrediksi = {{ semua_prediksi | tojson | safe }};
+</script>
+
+<script src="{{ url_for('static', filename='forecasting.js') }}"></script>
+</body>
+</html>

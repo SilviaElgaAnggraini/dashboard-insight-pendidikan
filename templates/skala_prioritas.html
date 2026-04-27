@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Skala Prioritas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/highcharts/highmaps.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/highcharts/modules/exporting.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@highcharts/map-collection/countries/id/id-all.js"></script>
+</head>
+
+<body>
+<div class="d-flex">
+    {% include 'sidebar.html' %}
+    
+    <div class="content w-100">
+        <h2 class="page-title">Skala Prioritas Pendidikan</h2>
+        <p class="page-subtitle">Peta Kuadran Evaluasi Standar Pelayanan Minimal (SPM) Kemenag</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
+                        <strong>Informasi:</strong> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="row mb-3 align-items-end">
+            <div class="col-md-3">
+                <label class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-filter me-1"></i> Filter Jenjang:</label>
+                <select id="selectJenjang" class="form-select border-0 shadow-sm fw-bold" style="border-radius: 10px; cursor: pointer; background-color: #F8F9FA;">
+                    <option value="Semua" selected>Semua Jenjang (Nasional)</option>
+                    <option value="RA">Raudhatul Athfal (RA)</option>
+                    <option value="MI">Madrasah Ibtidaiyah (MI)</option>
+                    <option value="MTs">Madrasah Tsanawiyah (MTs)</option>
+                    <option value="MA">Madrasah Aliyah (MA)</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-calendar-check me-1"></i> Tahun Evaluasi:</label>
+                <select id="selectTahun" class="form-select border-0 shadow-sm fw-bold" style="border-radius: 10px; cursor: pointer; background-color: #F8F9FA;" onchange="window.location.href='/?tahun='+this.value">
+                    {% for t in tahun_tersedia %}
+                        <option value="{{ t }}" {% if t == tahun_aktif %}selected{% endif %}>Tahun {{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6 d-flex justify-content-end">
+                {% if session['role'] == 'Super Admin' %}
+                <button class="btn btn-primary fw-bold shadow-sm me-2" style="border-radius: 12px; background-color: #005b3f; border: none; padding: 10px 20px;" data-bs-toggle="modal" data-bs-target="#modalImportInferensial">
+                    <i class="fa-solid fa-file-upload me-2"></i> Import Data
+                </button>
+                 <button class="btn btn-danger fw-bold shadow-sm" style="border-radius: 12px; border: none; padding: 10px 20px;" data-bs-toggle="modal" data-bs-target="#modalHapusInferensial">
+                    <i class="fa-solid fa-trash me-2"></i> Hapus Data
+                 </button>
+    {% endif %}
+</div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card-ios shadow-sm mb-0 p-3 d-flex flex-row align-items-center gap-3" style="border-left: 5px solid #007AFF;">
+                    <div class="bg-primary-soft p-3 rounded-circle"><i class="fa-solid fa-users fs-5 text-primary"></i></div>
+                    <div>
+                        <h6 class="text-secondary mb-1" style="font-size: 0.8rem;">Total Peserta Didik</h6>
+                        <h3 id="txtTotalSiswa" class="fw-bold mb-0 text-dark">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-ios shadow-sm mb-0 p-3 d-flex flex-row align-items-center gap-3" style="border-left: 5px solid #FF9500;">
+                    <div class="bg-warning-soft p-3 rounded-circle"><i class="fa-solid fa-chalkboard-user fs-5 text-warning"></i></div>
+                    <div>
+                        <h6 class="text-secondary mb-1" style="font-size: 0.8rem;">Total Tenaga Pendidik</h6>
+                        <h3 id="txtTotalGuru" class="fw-bold mb-0 text-dark">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info rounded-4 border-0 mb-4 shadow-sm" style="background-color: #E8F4FD; color: #0056b3;">
+            <i class="fa-solid fa-chart-line me-2"></i> <strong>Analisis Inferensial:</strong> {{ teks_korelasi }}
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-ios mb-0">
+                    <h6 class="fw-bold mb-3 text-dark"><i class="fa-solid fa-chart-scatter me-2 text-primary"></i> Diagram Kuadran Kedaruratan Provinsi</h6>
+                    <p class="text-muted" style="font-size: 0.85rem; line-height: 1.5;">Garis merah menunjukkan batas toleransi <b>SPM Nasional</b> (Guru=30, Rusak=10%). Titik yang berada di kanan atas adalah wilayah paling kritis.</p>
+                    <canvas id="scatterKuadran" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card-ios mb-0">
+                    <h6 class="fw-bold mb-3" style="color: #005b3f;">
+                        <i class="fa-solid fa-map-location-dot me-2"></i> Peta Spasial Kedaruratan Nasional
+                    </h6>
+                    <div id="petaIndonesia" style="height: 450px; width: 100%;"></div> 
+                </div>
+            </div>
+        </div>
+
+        <div class="card-ios mb-4">
+            <h6 class="fw-bold mb-4 text-secondary"><i class="fa-solid fa-table-list me-2"></i> Rincian Data Evaluasi Provinsi</h6>
+            <div class="table-responsive">
+                <table id="tabelData" class="table table-borderless table-hover align-middle">
+                    <thead style="border-bottom: 2px solid #EAEAEA;">
+                        <tr>
+                            <th>Provinsi</th>
+                            <th>Rasio (Siswa/Guru)</th>
+                            <th>Kelas Rusak (%)</th>
+                            <th>Status SPM</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in tabel_data %}
+                        <tr>
+                            <td class="fw-bold">{{ row.Provinsi }}</td>
+                            <td class="{% if row.Rasio_Siswa_Guru > 30 %}text-danger fw-bold{% endif %}">{{ row.Rasio_Siswa_Guru }}</td>
+                            <td class="{% if row.Persen_Rusak > 10 %}text-danger fw-bold{% endif %}">{{ row.Persen_Rusak }}%</td>
+                            <td>
+                                {% if "Kritis" in row.Status %}
+                                    <span class="badge bg-danger text-white rounded-pill px-3 py-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ row.Status }}</span>
+                                {% elif "Infrastruktur" in row.Status %}
+                                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2"><i class="fa-solid fa-hammer me-1"></i> {{ row.Status }}</span>
+                                {% elif "Guru" in row.Status %}
+                                    <span class="badge bg-primary text-white rounded-pill px-3 py-2"><i class="fa-solid fa-user-plus me-1"></i> {{ row.Status }}</span>
+                                {% else %}
+                                    <span class="badge bg-success text-white rounded-pill px-3 py-2"><i class="fa-solid fa-circle-check me-1"></i> {{ row.Status }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalImportInferensial" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none;">
+            <div class="modal-header border-0" style="background-color: #005b3f;">
+                <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-file-upload me-2"></i>Import Data Evaluasi Baru</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/import_inferensial" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="alert alert-info" style="font-size: 0.85rem;">
+                        <i class="fa-solid fa-circle-info me-1"></i> <b>Format Kolom Excel yang Dibutuhkan:</b><br>
+                        Tahun, Provinsi, Jenjang, Jml_Siswa, Jml_Guru, Kelas_Rusak_Berat, Total_Kelas
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary" style="font-size: 0.9rem;">Pilih File Excel (.xlsx / .xls)</label>
+                        <input type="file" name="file_excel" class="form-control bg-light border-0" style="border-radius: 10px; padding: 10px;" accept=".xlsx, .xls" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary fw-bold rounded-pill px-4" style="background-color: #005b3f; border: none;">Unggah Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalHapusInferensial" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none;">
+            <div class="modal-header bg-danger border-0">
+                <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-trash-can me-2"></i>Hapus Data Evaluasi</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            
+            <form action="/hapus_inferensial" method="POST">
+                <div class="modal-body">
+                    <div class="alert alert-danger" style="font-size: 0.85rem;">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Awas:</strong> Aksi ini akan menghapus <b>seluruh data provinsi</b> pada tahun evaluasi yang Anda pilih. Data yang dihapus tidak dapat dikembalikan.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary" style="font-size: 0.9rem;">Pilih Tahun yang Akan Dihapus</label>
+                        <select name="tahun_hapus" class="form-select bg-light border-0" style="border-radius: 10px; padding: 10px;" required>
+                            <option value="">-- Pilih Tahun --</option>
+                            {% for t in tahun_tersedia %}
+                                <option value="{{ t }}">{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger fw-bold rounded-pill px-4" onclick="return confirm('Anda yakin ingin menghapus data peta prioritas tahun ini?');">Hapus Permanen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    const dataLengkap = {{ data_lengkap | tojson | safe }};
+    const rekapJenjang = {{ rekap_jenjang | tojson | safe }};
+</script>
+
+<script src="{{ url_for('static', filename='skala_prioritas.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <title>Laporan Data - Pusdatin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+<div class="d-flex">
+    {% include 'sidebar.html' %}
+
+    <div class="content w-100">
+        <h2 class="page-title">Laporan Data</h2>
+        <p class="page-subtitle">Tarik rekapitulasi data historis siswa dan guru untuk keperluan pelaporan</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show rounded-4 shadow-sm" role="alert">
+                        <strong>Informasi:</strong> {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card-ios">
+            <div class="row mb-4 align-items-end">
+                <div class="col-md-3">
+                    <label class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-calendar me-1"></i> Filter Tahun:</label>
+                    <select id="filterTahun" class="form-select border-0 shadow-sm fw-bold" style="background-color: #F8F9FA;">
+                        <option value="">Semua Tahun</option>
+                        {% for t in tahun_list %}
+                            <option value="{{ t }}">{{ t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="fw-bold text-secondary mb-2" style="font-size: 0.85rem;"><i class="fa-solid fa-graduation-cap me-1"></i> Filter Jenjang:</label>
+                    <select id="filterJenjang" class="form-select border-0 shadow-sm fw-bold" style="background-color: #F8F9FA;">
+                        <option value="">Semua Jenjang</option>
+                        <option value="RA">Raudhatul Athfal (RA)</option>
+                        <option value="MI">Madrasah Ibtidaiyah (MI)</option>
+                        <option value="MTs">Madrasah Tsanawiyah (MTs)</option>
+                        <option value="MA">Madrasah Aliyah (MA)</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-6 d-flex justify-content-end">
+                    <button class="btn btn-success fw-bold shadow-sm" style="border-radius: 12px; border: none; padding: 10px 20px;" data-bs-toggle="modal" data-bs-target="#modalImport">
+                        <i class="fa-solid fa-file-import me-2"></i> Import Data Excel
+                    </button>
+                    <button class="btn btn-danger fw-bold shadow-sm ms-2" style="border-radius: 12px; border: none; padding: 10px 20px;" data-bs-toggle="modal" data-bs-target="#modalHapus">
+                        <i class="fa-solid fa-trash me-2"></i> Hapus Data
+                    </button>
+                </div>
+                
+            </div>
+
+            <div class="table-responsive">
+                <table id="tabelLaporan" class="table table-borderless table-hover w-100">
+                    <thead>
+                        <tr>
+                            <th>Tahun</th>
+                            <th>Kode Wilayah</th>
+                            <th>Provinsi</th>
+                            <th>Jenjang</th>
+                            <th>Total Siswa</th>
+                            <th>Total Guru</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in tabel %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ row.Tahun }}</td>
+                            <td class="text-muted">{{ row.kode_wilayah }}</td>
+                            <td class="fw-bold">{{ row.Provinsi }}</td>
+                            <td><span class="badge-ios bg-primary-soft">{{ row.Jenjang }}</span></td>
+                            <td>{{ "{:,}".format(row.Jml_Siswa).replace(',', '.') }}</td>
+                            <td>{{ "{:,}".format(row.Jml_Guru).replace(',', '.') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalImport" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none;">
+            <div class="modal-header bg-success border-0">
+                <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-file-excel me-2"></i>Import Data Baru</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form action="/import_excel" method="POST" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="alert alert-warning" style="font-size: 0.85rem;">
+                        <i class="fa-solid fa-circle-info me-1"></i> <strong>Perhatian:</strong> Pastikan nama header kolom di Excel sama persis dengan format tabel sistem (Tahun, kode_wilayah, Provinsi, Jenjang, Jml_Siswa, Jml_Guru).
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary" style="font-size: 0.9rem;">Pilih File Excel (.xlsx / .xls)</label>
+                        <input type="file" class="form-control bg-light border-0" style="border-radius: 10px; padding: 10px;" name="file_excel" accept=".xlsx, .xls" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success fw-bold rounded-pill px-4">Mulai Import</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none;">
+            <div class="modal-header bg-danger border-0">
+                <h5 class="modal-title fw-bold text-white"><i class="fa-solid fa-trash-can me-2"></i>Hapus Data Historis</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form action="/hapus_data_tahun" method="POST">
+                <div class="modal-body">
+                    <div class="alert alert-danger" style="font-size: 0.85rem;">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i> <strong>Awas:</strong> Aksi ini akan menghapus <b>seluruh data</b> (semua provinsi dan jenjang) pada tahun yang Anda pilih secara permanen!
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-secondary" style="font-size: 0.9rem;">Pilih Tahun yang Akan Dihapus</label>
+                        <select name="tahun_hapus" class="form-select bg-light border-0" style="border-radius: 10px; padding: 10px;" required>
+                            <option value="">-- Pilih Tahun --</option>
+                            {% for t in tahun_list %}
+                                <option value="{{ t }}">{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-danger fw-bold rounded-pill px-4" onclick="return confirm('Anda yakin ingin menghapus data tahun ini?');">Hapus Permanen</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script> 
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+<script src="{{ url_for('static', filename='laporan.js') }}"></script>
+
+</body>
+</html>

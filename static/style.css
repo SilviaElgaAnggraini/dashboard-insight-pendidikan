@@ -1,0 +1,221 @@
+/* =========================================
+   1. GLOBAL STYLE & DASHBOARD
+========================================= */
+body { 
+    background-color: #F5F5F7; 
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+    color: #1D1D1F; 
+    overflow-x: hidden; 
+}
+
+.sidebar { 
+    background-color: #FFFFFF; 
+    min-height: 100vh; 
+    padding: 30px 20px; 
+    width: 260px; 
+    position: fixed; 
+    box-shadow: 4px 0 24px rgba(0,0,0,0.02); 
+}
+
+.brand-logo { 
+    color: #005b3f; 
+    font-weight: 800; 
+    font-size: 1.2rem; 
+    margin-bottom: 40px; 
+    display: flex; 
+    align-items: center; 
+    gap: 10px; 
+}
+
+.sidebar a { 
+    color: #86868B; 
+    text-decoration: none; 
+    display: flex; 
+    align-items: center; 
+    gap: 12px; 
+    padding: 12px 16px; 
+    margin-bottom: 8px; 
+    border-radius: 12px; 
+    font-weight: 500; 
+    transition: all 0.2s; 
+}
+
+.sidebar a:hover { 
+    background-color: #F5F5F7; 
+    color: #1D1D1F; 
+}
+
+.sidebar a.active { 
+    background-color: #005b3f; 
+    color: #FFFFFF; 
+    box-shadow: 0 4px 12px rgba(0, 91, 63, 0.2); 
+}
+
+.content { 
+    margin-left: 260px; 
+    padding: 40px; 
+    width: calc(100% - 260px); 
+}
+
+.page-title { 
+    font-weight: 700; 
+    font-size: 1.8rem; 
+    margin-bottom: 5px; 
+    letter-spacing: -0.5px; 
+}
+
+.page-subtitle { 
+    color: #86868B; 
+    margin-bottom: 30px; 
+    font-size: 0.95rem; 
+}
+
+.card-ios { 
+    background: #FFFFFF; 
+    border: none; 
+    border-radius: 20px; 
+    box-shadow: 0 4px 24px rgba(0,0,0,0.04); 
+    padding: 24px; 
+    margin-bottom: 24px; 
+}
+
+.card-highlight { 
+    background: linear-gradient(135deg, #005b3f 0%, #008f63 100%); 
+    color: white; 
+}
+
+.card-highlight h4, 
+.card-highlight h6 { 
+    color: rgba(255,255,255,0.8); 
+    font-size: 0.9rem; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    margin-bottom: 10px; 
+}
+
+.card-highlight h2, 
+.card-highlight h3 { 
+    font-size: 2.5rem; 
+    font-weight: 700; 
+    margin-bottom: 5px; 
+}
+
+.chart-info-box { 
+    background-color: #F8F9FA; 
+    border-left: 4px solid #005b3f; 
+    padding: 15px 20px; 
+    border-radius: 10px; 
+    margin-top: 20px; 
+}
+
+.chart-info-box p { 
+    margin-bottom: 0; 
+    font-size: 0.9rem; 
+    color: #555; 
+    line-height: 1.6; 
+}
+
+.badge-ios { 
+    padding: 6px 12px; 
+    border-radius: 20px; 
+    font-weight: 600; 
+    font-size: 0.8rem; 
+}
+.bg-danger-soft { background-color: #FFE5E5; color: #FF3B30; }
+.bg-warning-soft { background-color: #FFF4E5; color: #FF9500; }
+.bg-primary-soft { background-color: #E5F0FF; color: #007AFF; }
+.bg-success-soft { background-color: #E5F5EB; color: #34C759; }
+
+.table > :not(caption) > * > * { 
+    border-bottom-color: #F0F0F0; 
+    padding: 16px 10px; 
+    vertical-align: middle; 
+}
+
+table.dataTable thead th { 
+    border-bottom: 2px solid #EAEAEA; 
+    color: #86868B; 
+    font-weight: 600; 
+    font-size: 0.85rem; 
+    text-transform: uppercase; 
+}
+
+/* =========================================
+   2. STYLE KHUSUS HALAMAN LOGIN
+========================================= */
+
+/* Agar kotak login ke tengah, kita buat class khusus untuk body login */
+body.login-page {
+    height: 100vh; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    margin: 0;
+}
+
+.login-card { 
+    background: #FFFFFF; 
+    border-radius: 24px; 
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08); 
+    padding: 40px; 
+    width: 100%; 
+    max-width: 400px; 
+}
+
+/* Modifikasi logo khusus di dalam area login */
+.login-card .brand-logo {
+    font-size: 1.5rem;
+    text-align: center;
+    flex-direction: column; /* Biar gambar dan teks atas-bawah */
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+/* Modifikasi input form khusus di area login agar tidak merusak form dashboard */
+.login-card .form-control { 
+    background-color: #F5F5F7; 
+    border: none; 
+    border-radius: 12px; 
+    padding: 14px 20px; 
+    margin-bottom: 15px; 
+    font-weight: 500; 
+}
+
+.login-card .form-control:focus { 
+    background-color: #E8E8ED; 
+    box-shadow: none; 
+}
+
+.btn-login { 
+    background: linear-gradient(135deg, #005b3f 0%, #008f63 100%); 
+    color: white; 
+    border: none; 
+    border-radius: 12px; 
+    padding: 14px; 
+    font-weight: 600; 
+    width: 100%; 
+    margin-top: 10px; 
+    transition: 0.3s; 
+}
+
+.btn-login:hover { 
+    transform: translateY(-2px); 
+    box-shadow: 0 8px 15px rgba(0, 91, 63, 0.3); 
+    color: white;
+}
+
+/* =========================================
+   3. STYLE KHUSUS HALAMAN LAPORAN & EXPORT
+========================================= */
+.dt-buttons .btn { 
+    border-radius: 8px; 
+    font-weight: 600; 
+    font-size: 0.85rem; 
+    padding: 8px 15px; 
+    margin-right: 5px; 
+}
+.btn-excel { background-color: #107C41; color: white; border: none; }
+.btn-excel:hover { background-color: #0b5e31; color: white; }
+.btn-pdf { background-color: #D83B01; color: white; border: none; }
+.btn-pdf:hover { background-color: #a62d01; color: white; }
+.btn-print { background-color: #007AFF; color: white; border: none; }
